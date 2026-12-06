@@ -23,6 +23,8 @@ Because both are simultaneously true, this observation alone can't distinguish "
 
 **Update, December 2026: the blink codes are documented.** PowerShades' LED guide for firmware 100 and newer lists the green LED (DHCP) as 1 blink = no network link, 2 = link down, 3 = getting a DHCP address, 4 = trying to connect to PowerShades' cloud server, and solid = connected (the red LED has the same codes for a static IP, without 3). Alternating green and red is an error: 2 = low battery, 3 = overcurrent, 4 = stall. The guide also says the green LED blinks fast 3 times at power-on. This matches what was seen: while the stand-in server was down after a power outage, two Gen 1 shades (firmware 109) blinked green 4 times in a loop, which Home Assistant's 10-second LED poll only recorded as the short blips above. "Solid" doesn't last, though: on these shades it stays on for about 2 minutes after each new connection, then goes off. The README's [What the shade's LEDs mean](https://github.com/vemboy200/hass-powershades#what-the-shades-leds-mean) section has the full table.
 
+**Update, December 2026: dropping every connection at once does light every LED at once.** Restarting the local stand-in server on 2026-12-06 dropped the open connections of the three shades on it. All three reconnected within 8 seconds, and their green LEDs came on together for the usual 2 minutes. That's the same pattern as the all-at-once events above, so a restart on PowerShades' side fits them well. It's still unconfirmed for the real cloud, since nobody has caught one of those events in a packet capture. A reconnect like this doesn't move the shade's daily check-in: after a stand-in restart on 2026-12-04, one shade reconnected and then still did its normal check-in 17 minutes later.
+
 ## Brief "Unavailable" transitions end exactly when the green LED lights up (cause unconfirmed)
 
 Local UDP polls intermittently time out, which shows up in Home Assistant as a shade going `unavailable` for anywhere from about 10 seconds to a couple of minutes before recovering on its own.
@@ -66,7 +68,8 @@ Observed in November 2026 on Gen 1 shades, by pointing powershades.com at a logg
 - **The server speaks first** (32 bytes). The handshake that follows always has the same shape (32, 48, 16, 112, 32, then 16-byte messages), but different bytes every time.
 - **It's encrypted.** Every message is a multiple of 16 bytes and looks random, which suggests a 16-byte block cipher (AES is likely but unconfirmed).
 - **It's real challenge-response.** Replaying a recorded server handshake fails: the shade's replies differ every attempt even with an identical server opener, and it hangs up after the third message. So a stand-in server can't complete the handshake without the key and algorithm.
-- **Once a day the shade reconnects.** It opens a new connection while the old one is still open, sometimes a second one a couple of minutes later, and keeps the last one for about a day. The time drifts about 6-7 minutes later each day.
+- **Once a day the shade reconnects.** It opens a new connection while the old one is still open, and on most days drops that new one about 2 minutes 25 seconds later and connects again about 11 seconds after that. It keeps the last one for about a day. The time drifts about 6-7 minutes later each day, and each shade has its own time.
+- **A dropped connection is retried right away.** When the server end goes away (a restart), the shade reconnects within seconds. When nothing answers at all, it keeps retrying every few minutes and blinks its green LED 4 times in a loop (see below).
 - **Changing the Server Hostname** (`0x0B`) makes the shade drop its connection and look up the new value within seconds.
 - **The hostname always goes through DNS.** Set to a LAN IP address or an mDNS `.local` name, the shade sent it to its DNS server as an ordinary `A` query (the IP literally, as if it were a name), got NXDOMAIN, and never connected. So only a name your DNS server resolves works.
 
@@ -81,9 +84,11 @@ The shade needs *something* to connect to, or it drops off local UDP more often.
 | DNS block (NXDOMAIN for powershades.com) | Dropped off for about 12-14 seconds every 5-10 minutes |
 | Server Hostname set to a LAN IP or `.local` name | Lookup fails the same way as a DNS block (see above) |
 | Local server replaying a recorded handshake | No drops, but the handshake fails within seconds and the shade reconnects every 5-10 seconds (about 8,400 times a day), so its green LED stays lit |
-| Local server that accepts the connection and never replies | Same as the real cloud: about one 12-second drop and one or two 2-minute green LED windows a day, over two days on two shades. While connected, the shade sends a 48-byte message about every 2 minutes and doesn't seem to need an answer. |
+| Name resolves, but nothing accepts the connection (a local stand-in that was down for about 10 hours after a power cut) | No drops at all, but the green LED blinked 4 times in a loop the whole time ("trying to connect to PowerShades' cloud server" in the LED guide) |
+| Local server that accepts the connection and never replies | Same as the real cloud: one 12-15 second drop and one or two 2-minute green LED windows a day per shade, over 7 days on two shades (firmware 109). The two longer drops in that time came from a power cut and unplugged network gear, and also hit a shade on the real cloud. While connected, the shade sends a 48-byte message about every 2 minutes and doesn't seem to need an answer. |
+| Full internet outage | Untested. The shade only reaches out when it opens a new connection (its daily check-in, or after its connection breaks), so an outage that doesn't overlap one of those likely goes unnoticed. |
 
-The last one is what [powershades-cloud-stub](https://github.com/vemboy200/powershades-cloud-stub) does in its `listen` mode, with a DNS rewrite pointing powershades.com at it. None of this has been tested on Gen 2, which uses `cloudserver.powershades.com`.
+The last one is what [powershades-cloud-stub](https://github.com/vemboy200/powershades-cloud-stub) does in its `listen` mode, with a DNS rewrite pointing powershades.com at it. None of this has been tested on Gen 2, which uses `cloudserver.powershades.com`. Firmware 117 (Gen 1) is being tried next.
 
 ## How to help confirm or rule these out
 
