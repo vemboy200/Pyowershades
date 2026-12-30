@@ -45,13 +45,17 @@ A restart of the whole controller explains all three, but no uptime reading conf
 
 ## Battery in PoE shades (confirmed on one Gen 1 shade)
 
-**Whether every PoE shade has one is unconfirmed.** Only one shade has been tested. PowerShades' [2026 motor spec sheet](https://static1.squarespace.com/static/6408dfef2503a11907728666/t/699876757e562565734b5b21/1771599477848/motor-specs-2026.pdf) doesn't mention a battery for its two TruePoE motors, but it may only describe newer hardware than the Gen 1 shade tested here. Its numbers hint at stored energy anyway: the 45 mm motor is rated for 6 Nm at 20 RPM, which is about 12.6 W of mechanical power, from a 5 W PoE input. That doesn't say whether it's a battery.
+**Confirmed on one Gen 1 shade by cutting PoE.** Three more show the same recharging pattern (below), and all 15 on the installation report the same voltage range. Gen 2 is untested.
+
+PowerShades' [2026 motor spec sheet](https://static1.squarespace.com/static/6408dfef2503a11907728666/t/699876757e562565734b5b21/1771599477848/motor-specs-2026.pdf) doesn't mention a battery for its two TruePoE motors, but it may only describe newer hardware than the Gen 1 shade tested here. Its numbers hint at stored energy anyway: the 45 mm motor is rated for 6 Nm at 20 RPM, which is about 12.6 W of mechanical power, from a 5 W PoE input. That doesn't say whether it's a battery.
 
 Both motors are listed with a 12 V motor output, so a voltage around 12 V doesn't prove a shade has a battery, and no known field in the protocol says whether it does. The only check known so far is to cut PoE and see if the shade still answers.
 
 Tested on one Gen 1 PoE shade (firmware 109) on 2026-12-29, by turning PoE off at the switch port for 51 seconds while polling Debug Info twice a second. The shade answered every poll. `io_poe_status` went false when PoE was cut and true again when it came back, and `battery_mv` went from about 12,286 to 12,273 and stayed there. So this shade has its own power source, and it and its network link keep working without PoE for at least that long.
 
-The same day, all 15 shades on the installation read between 12,221 and 12,369 mV with PoE on. That's the only range seen so far, and the other 14 haven't been tested without PoE. The voltage of an empty battery, how long a shade runs without PoE, and the battery's chemistry are all unknown.
+The same day, all 15 shades on the installation read between 12,221 and 12,369 mV with PoE on. That's the only range seen so far, and the other 14 haven't been tested without PoE.
+
+**Recharging after a move:** ten days of PoE readings from the switch (every 30 seconds) cover moves on four of the shades, including the one tested without PoE. They idle at about 1.0 W. About 30 seconds after opening, they still draw 1.3-1.8 W, which usually fades back to idle over 1 to 2.5 minutes. After closing, they're back to 1.0-1.2 W almost at once. That fits a shade that uses stored energy to lift its weight and then tops it up. The other 11 shades didn't move in that time. The voltage of an empty battery, how long a shade runs without PoE, and the battery's chemistry are all unknown.
 
 ## Turning cloud off makes the daily check-in drop the shade over and over (Gen 1, observed once)
 
