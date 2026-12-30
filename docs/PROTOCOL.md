@@ -63,7 +63,7 @@ The model byte in a Get Serial Number reply has exactly two real values (confirm
 | `0x16` / 22 | RF Program Button | Candidate | RF only, simulates the physical remote's pairing button |
 | `0x18` / 24 | Reboot | Implemented | On a Gen 1 shade (2026-11-27, once) the device rebooted but no ack arrived before the timeout, so a caller waiting for one will report a failure even though the reboot happened |
 | `0x1A` / 26 | Set Position | Implemented | move to a 0–100% target; also has an RF-gateway group-broadcast form addressing multiple paired channels at once |
-| `0x1D` / 29 | Get Status | Implemented | position, moving state, and voltage (about 12.2-12.4 V on the PoE shades checked, which doesn't mean a shade has a battery, see [KNOWN_BEHAVIORS.md](KNOWN_BEHAVIORS.md#some-poe-shades-have-a-battery)); several fields the vendor's own source marks reserved/future (memory, time, cycles, stalls, temperature) aren't populated on current firmware |
+| `0x1D` / 29 | Get Status | Implemented | position, moving state, and voltage (about 12.2-12.4 V on the PoE shades checked, which doesn't prove a shade has a battery, see [KNOWN_BEHAVIORS.md](KNOWN_BEHAVIORS.md#battery-in-poe-shades-confirmed-on-one-gen-1-shade)); several fields the vendor's own source marks reserved/future (memory, time, cycles, stalls, temperature) aren't populated on current firmware |
 | `0x1E` / 30 | Clear Limits | Implemented | |
 | `0x1F` / 31 | Save Limits | Implemented | |
 | `0x21` / 33 | RF Link Feedback (pair, 2-way ack) | Candidate | RF only; distinct from Pair Device — the RF pairing state machine isn't fully mapped out yet |

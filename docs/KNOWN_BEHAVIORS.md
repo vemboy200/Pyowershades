@@ -41,11 +41,13 @@ It doesn't happen every time: the same day had 81 green LED windows in total, an
 - The PoE power the shade draws fell from about 1 W to 0-0.3 W 14 times, also every time at that shade's daily dropout. The switch reported it was still delivering PoE throughout. With a reading only every 30 seconds, most dropouts fall between two readings, so these counts are a minimum.
 - The shade opens its new cloud connection without closing the old one first (see [The cloud connection](#the-cloud-connection-tcp-port-60)), which is what a device that lost its connection state would do.
 
-A restart of the whole controller explains all three, but no uptime reading confirms it. A reset of only the network side isn't ruled out, and neither is why it happens about every 24 hours. It isn't caused by the switch cutting power: the one shade tested kept running when PoE was cut (see [Some PoE shades have a battery](#some-poe-shades-have-a-battery)).
+A restart of the whole controller explains all three, but no uptime reading confirms it. A reset of only the network side isn't ruled out, and neither is why it happens about every 24 hours. It isn't caused by the switch cutting power: the one shade tested kept running when PoE was cut (see [Battery in PoE shades](#battery-in-poe-shades-confirmed-on-one-gen-1-shade)).
 
-## Some PoE shades have a battery
+## Battery in PoE shades (confirmed on one Gen 1 shade)
 
-**Don't assume every PoE shade has one.** Only one shade has been tested. PowerShades' [2026 motor spec sheet](https://static1.squarespace.com/static/6408dfef2503a11907728666/t/699876757e562565734b5b21/1771599477848/motor-specs-2026.pdf) lists its two TruePoE motors with a 12 V motor output and doesn't mention a battery for either. So a voltage around 12 V doesn't show that a shade has a battery, and no known field in the protocol says whether it does. The only check known so far is to cut PoE and see if the shade still answers.
+**Whether every PoE shade has one is unconfirmed.** Only one shade has been tested. PowerShades' [2026 motor spec sheet](https://static1.squarespace.com/static/6408dfef2503a11907728666/t/699876757e562565734b5b21/1771599477848/motor-specs-2026.pdf) doesn't mention a battery for its two TruePoE motors, but it may only describe newer hardware than the Gen 1 shade tested here. Its numbers hint at stored energy anyway: the 45 mm motor is rated for 6 Nm at 20 RPM, which is about 12.6 W of mechanical power, from a 5 W PoE input. That doesn't say whether it's a battery.
+
+Both motors are listed with a 12 V motor output, so a voltage around 12 V doesn't prove a shade has a battery, and no known field in the protocol says whether it does. The only check known so far is to cut PoE and see if the shade still answers.
 
 Tested on one Gen 1 PoE shade (firmware 109) on 2026-12-29, by turning PoE off at the switch port for 51 seconds while polling Debug Info twice a second. The shade answered every poll. `io_poe_status` went false when PoE was cut and true again when it came back, and `battery_mv` went from about 12,286 to 12,273 and stayed there. So this shade has its own power source, and it and its network link keep working without PoE for at least that long.
 
