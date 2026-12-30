@@ -102,7 +102,7 @@ Raises `PowerShadesTimeoutError` if the device does not respond.
 | `parse_shade_name_reply(data)` | Parse a shade name reply |
 | `parse_device_name_reply(data)` | Parse a device name reply |
 | `parse_error_list(raw)` | Decode Get Debug Info's `error_list` (comma-separated `PoEErrorCode` values) into `list[int]` |
-| `battery_percentage(battery_mv)` | Convert mV to a battery percentage (0–100) |
+| `battery_percentage(battery_mv)` | Convert mV to a rough battery percentage (0–100), on a 9.0–12.3 V scale where the empty end is an estimate |
 
 ### Constants
 
