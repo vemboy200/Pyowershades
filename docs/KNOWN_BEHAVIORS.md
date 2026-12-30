@@ -35,6 +35,20 @@ It doesn't happen every time: the same day had 81 green LED windows in total, an
 
 **Update, November 2026:** relay logs show the daily blip is the shade reconnecting its cloud session (see below). The shade stops answering local UDP for about 10-30 seconds while it does.
 
+**Update, December 2026: the shade most likely restarts, and the cloud reconnect follows from that.** Ten days of data from the PoE switch the 15 shades are plugged into (2026-12-19 to 2026-12-29, read every 30 seconds) shows more than a cloud reconnect:
+
+- The switch port's network link went down 11 times, every time at that shade's daily dropout.
+- The PoE power the shade draws fell from about 1 W to 0-0.3 W 14 times, also every time at that shade's daily dropout. The switch reported it was still delivering PoE throughout. With a reading only every 30 seconds, most dropouts fall between two readings, so these counts are a minimum.
+- The shade opens its new cloud connection without closing the old one first (see [The cloud connection](#the-cloud-connection-tcp-port-60)), which is what a device that lost its connection state would do.
+
+A restart of the whole controller explains all three, but no uptime reading confirms it. A reset of only the network side isn't ruled out, and neither is why it happens about every 24 hours. It isn't caused by the switch cutting power: a shade keeps running when PoE is cut (see [PoE shades have a battery](#poe-shades-have-a-battery)).
+
+## PoE shades have a battery
+
+Tested on one Gen 1 PoE shade (firmware 109) on 2026-12-29, by turning PoE off at the switch port for 51 seconds while polling Debug Info twice a second. The shade answered every poll. `io_poe_status` went false when PoE was cut and true again when it came back, and `battery_mv` went from about 12,286 to 12,273 and stayed there. So the network link and the shade both keep working without PoE, for at least that long.
+
+The same day, all 15 shades on the installation read between 12,221 and 12,369 mV with PoE on. That's the only range seen so far. The voltage of an empty battery, how long a shade runs without PoE, and the battery's chemistry are all unknown.
+
 ## Turning cloud off makes the daily check-in drop the shade over and over (Gen 1, observed once)
 
 Every PoE shade normally drops off local UDP for about 15-30 seconds once a day, at what looks like its cloud check-in. That moment drifts about 6-7 minutes later each day (about every 24h06m).
