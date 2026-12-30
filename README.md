@@ -113,10 +113,10 @@ See [docs/PROTOCOL.md](docs/PROTOCOL.md) for a full reference of every UDP comma
 ## Notes
 
 - PowerShades devices send status pushes only to the last controller that sent them a command. If another controller (e.g. the PowerShades app or Control4) sends a command, your connection will stop receiving pushes until it sends one again.
-- State inference (opening, closing, open, closed) is not done by this library (beacuse the shade does not send it), only raw position values are reported.
+- Status pushes only include the position, not whether the shade is moving. To get that, request Get Debug Info and check `motor_state`: 0 is idle, 1-9 is moving up, and 10 or higher is moving down. Open and closed aren't separate states, so work them out from the position (0% is closed).
 - Push packets are sent every ~10 seconds by the shade while its moving.
 - Tested with PoE PowerShades controllers. RF hub support is unknown.
-- No authentitcation is needed to control the shade, this means anyone on your local network using this can control your shade(s).
+- No authentication is needed to control the shade, this means anyone on your local network using this can control your shade(s).
 - See [docs/KNOWN_BEHAVIORS.md](docs/KNOWN_BEHAVIORS.md) for real-world behaviors observed on live installations that don't have a confirmed root cause yet (e.g. green LED activity that occasionally lights every shade at once).
 
 ## License
