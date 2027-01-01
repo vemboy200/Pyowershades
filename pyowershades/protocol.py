@@ -964,13 +964,17 @@ def parse_cloud_update_reply(data: bytes) -> CloudUpdateReply | None:
     return CloudUpdateReply(result=result)
 
 
+# Full is the low end of what 15 Gen 1 shades read on PoE (12.22-12.37 V).
+# Empty is an estimate: one shade ran down to 10.4 V without shutting off, so
+# the real cutoff is somewhere below that. Gen 2 hasn't been measured.
+_BATTERY_EMPTY_MV = 10000
+_BATTERY_FULL_MV = 12200
+
+
 def battery_percentage(battery_mv: int | None) -> int | None:
-    """Convert battery voltage (mV) to a rough percentage (3.0V=0%, 4.2V=100%)."""
+    """Convert battery voltage (mV) to a rough percentage (10.0V=0%, 12.2V=100%)."""
     if battery_mv is None:
         return None
-    voltage = battery_mv / 1000.0
-    if voltage <= 3.0:
-        return 0
-    if voltage >= 4.2:
-        return 100
-    return int((voltage - 3.0) / (4.2 - 3.0) * 100)
+    span = _BATTERY_FULL_MV - _BATTERY_EMPTY_MV
+    percentage = (battery_mv - _BATTERY_EMPTY_MV) * 100 // span
+    return max(0, min(100, percentage))

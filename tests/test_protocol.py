@@ -238,11 +238,13 @@ def test_parse_shade_name_reply_empty() -> None:
     ("mv", "expected"),
     [
         (None, None),
-        (2500, 0),
-        (3000, 0),
-        (3600, 50),
-        (4200, 100),
-        (5000, 100),
+        (3700, 0),
+        (10000, 0),
+        (10440, 20),
+        (11100, 50),
+        (12100, 95),
+        (12200, 100),
+        (12369, 100),
     ],
 )
 def test_battery_percentage(mv: int | None, expected: int | None) -> None:
