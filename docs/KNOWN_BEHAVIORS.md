@@ -45,7 +45,7 @@ A restart of the whole controller explains all three, but no uptime reading conf
 
 ## Motor RPM moves in steps of about 3.3 (seen on one Gen 1 shade)
 
-`velocity_rpm` in Get Debug Info isn't exact to 1 RPM. Every value seen on one Gen 1 shade over three days of moves was 0, 3, 16, 20, 23, 30, 33 or 36, which are all multiples of 3⅓ with the decimals dropped. So a reading that jumps between 33 and 36 is probably a steady speed somewhere in between, and a real change smaller than about 3 RPM may not show up. To compare speeds, time the whole move instead. The cause is probably how the shade counts motor pulses over a short time, but that's a guess.
+`velocity_rpm` in Get Debug Info isn't exact to 1 RPM. Every value seen on one Gen 1 shade over three days of moves was 0, 3, 16, 20, 23, 30, 33 or 36, which are steps of about 3.3 with the decimals dropped. So a reading that jumps between 33 and 36 is probably a steady speed somewhere in between, and a real change smaller than about 3 RPM may not show up. To compare speeds, time the whole move instead. The cause is probably how the shade counts motor pulses over a short time, but that's a guess.
 
 ## Battery in PoE shades (confirmed on 15 Gen 1 shades)
 
