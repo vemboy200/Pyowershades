@@ -43,6 +43,10 @@ It doesn't happen every time: the same day had 81 green LED windows in total, an
 
 A restart of the whole controller explains all three, but no uptime reading confirms it. A reset of only the network side isn't ruled out, and neither is why it happens about every 24 hours. It isn't caused by the switch cutting power: Gen 1 shades keep running when PoE is cut (see [Battery in PoE shades](#battery-in-poe-shades-confirmed-on-15-gen-1-shades)). One shade was also left without PoE for 37 hours, and it skipped both daily dropouts that fell in that time. The likely reason is that the firmware holds off its daily restart while on battery: when another shade was told to reboot without PoE, it stayed off the network until PoE came back (see the same section). That's a strong guess, not confirmed.
 
+## Motor RPM moves in steps of about 3.3 (seen on one Gen 1 shade)
+
+`velocity_rpm` in Get Debug Info isn't exact to 1 RPM. Every value seen on one Gen 1 shade over three days of moves was 0, 3, 16, 20, 23, 30, 33 or 36, which are all multiples of 3⅓ with the decimals dropped. So a reading that jumps between 33 and 36 is probably a steady speed somewhere in between, and a real change smaller than about 3 RPM may not show up. To compare speeds, time the whole move instead. The cause is probably how the shade counts motor pulses over a short time, but that's a guess.
+
 ## Battery in PoE shades (confirmed on 15 Gen 1 shades)
 
 **Confirmed on all 15 Gen 1 shades on one installation by cutting PoE.** Gen 2 is untested.
